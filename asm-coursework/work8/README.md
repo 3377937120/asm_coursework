@@ -16,7 +16,7 @@
 
 题目要求 `table` 中的每条记录占十六字节，字段偏移分别是：年份 0～3，收入 5～8，人数 10～11，人均收入 13～14。`TABLE.ASM` 用 `DB 21 DUP (16 DUP (' '))` 分配二十一条记录，共 336 字节。若把收入当作 `WORD` 复制，就会丢失高十六位；若把指针按两字节递增，也会导致下一年的数据错位。
 
-另一个关键点是：原始数组在 `DATASEG`，目标表在独立的 `TABLESEG`。`BuildTable` 明确执行 `MOV AX, SEG Years / MOV DS, AX`，再执行 `MOV AX, SEG TableData / MOV ES, AX`，用 `DS:[...]` 读取原始数据、用 `ES:[...]` 写入表格。**`ASSUME` 只是告诉汇编器段的对应关系，不会自动初始化段寄存器**。如果错误地一直使用 DS 访问两个段，即使能通过汇编，也会读写到不正确的位置。
+另一个关键点是：原始数组在 `DATASEG`，目标表在独立的 `TABLESEG`。`BuildTable` 明确执行 `MOV AX, SEG Years / MOV DS, AX`，再执行 `MOV AX, SEG TableData / MOV ES, AX`，用 `DS:[...]` 读取原始数据、用 `ES:[...]` 写入表格。`ASSUME` 只是告诉汇编器段的对应关系，不会自动初始化段寄存器。如果错误地一直使用 DS 访问两个段，即使能通过汇编，也会读写到不正确的位置。
 
 因此我还需要关注过程现场保护：`BuildTable` 和 `CalcAverage` 在改变 DS、ES 前先执行 `PUSH DS`、`PUSH ES`，结束时按逆序恢复，使主程序以及随后的显示模块继续使用正确的数据段。
 

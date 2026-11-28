@@ -1,11 +1,3 @@
-; 原始数据模块：保存 1975 至 1995 年的年份、收入、员工人数。
-; 年份使用字节字符，收入使用双字，人数使用字；这些数据不在其他模块重复定义。
-
-
-
-
-
-; 数据段的实际存储空间仅在本模块分配。
 DATASEG SEGMENT PARA PUBLIC 'DATA'
 ; PUBLIC 向链接器公开这些符号，供其他 OBJ 文件使用。
 PUBLIC Years, Income, Employees, MsgError, NumBuf, MsgVersion
